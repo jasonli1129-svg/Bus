@@ -1,0 +1,80 @@
+name: Update Manchester United Data
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # UTC 00:00 = HKT 08:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Fetch Man Utd data & standings
+        env:
+          API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const headers = { "X-Auth-Token": process.env.API_KEY };
+
+          async function main() {
+            const [standingsRes, matchesRes] = await Promise.all([
+              fetch("https://api.football-data.org/v4/competitions/PL/standings", { headers }),
+              fetch("https://api.football-data.org/v4/teams/66/matches?limit=20", { headers })
+            ]);
+            if (!standingsRes.ok || !matchesRes.ok) {
+              throw new Error(`API error: ${standingsRes.status} /${matchesRes.status}`);
+            }
+
+            const standingsJson = await standingsRes.json();
+            const matchesJson = await matchesRes.json();
+
+            const table = standingsJson?.standings?.[0]?.table || [];
+            const row = table.find(t => t.team?.id === 66);
+            const rankText = row ? `第 ${row.position} 位 · ${row.points} 分` : "--";
+
+            const matches = matchesJson?.matches || [];
+            const finished = matches
+              .filter(m => m.status === "FINISHED")
+              .sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))[0];
+
+            const upcoming = matches
+              .filter(m => ["SCHEDULED", "TIMED"].includes(m.status) && new Date(m.utcDate) > new Date())
+              .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))[0];
+
+            let resultType = "draw";
+            let lastResult = "--";
+            if (finished) {
+              const isHome = finished.homeTeam.id === 66;
+              const gf = isHome ? finished.score.fullTime.home : finished.score.fullTime.away;
+              const ga = isHome ? finished.score.fullTime.away : finished.score.fullTime.home;
+              const opp = isHome ? finished.awayTeam.shortName || finished.awayTeam.name : finished.homeTeam.shortName || finished.homeTeam.name;
+              const loc = isHome ? "H" : "A";
+              if (gf > ga) resultType = "win";
+              else if (gf < ga) resultType = "loss";
+              else resultType = "draw";
+              lastResult = `${gf}–${ga} vs ${opp} (${loc})`;
+            }
+
+            let nextMatch = "TBA";
+            if (upcoming) {
+              const isHome = upcoming.homeTeam.id === 66;
+              const opp = isHome ? upcoming.awayTeam.shortName || upcoming.awayTeam.name : upcoming.homeTeam.shortName || upcoming.homeTeam.name;
+              const loc = isHome ? "H" : "A";
+              const dt = new Date(upcoming.utcDate);
+              const hkt = new Intl.DateTimeFormat("zh-HK", {
+                timeZone: "Asia/Hong_Kong",
+                month: "2-digit",
+                day: "2-digit",
+                weekday: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+              }).format(dt);
+              nextMatch = `vs
