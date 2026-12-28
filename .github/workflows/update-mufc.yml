@@ -1,6 +1,9 @@
 name: Update Manchester United Data
 
 on:
+  push:
+    paths:
+      - ".github/workflows/update-mufc.yml"
   schedule:
     - cron: "0 0 * * *" # UTC 00:00 = HKT 08:00
   workflow_dispatch:
