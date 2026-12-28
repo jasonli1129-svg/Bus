@@ -32,7 +32,7 @@ jobs:
               fetch("https://api.football-data.org/v4/teams/66/matches?limit=20", { headers })
             ]);
             if (!standingsRes.ok || !matchesRes.ok) {
-              throw new Error(`API error: ${standingsRes.status} /${matchesRes.status}`);
+              throw new Error(`API error: ${standingsRes.status} / ${matchesRes.status}`);
             }
 
             const standingsJson = await standingsRes.json();
@@ -80,4 +80,31 @@ jobs:
                 minute: "2-digit",
                 hour12: false
               }).format(dt);
-              nextMatch = `vs
+              nextMatch = `vs ${opp} (${loc}) · ${hkt}`;
+            }
+
+            const nowHkt = new Intl.DateTimeFormat("zh-HK", {
+              timeZone: "Asia/Hong_Kong",
+              month: "2-digit",
+              day: "2-digit"
+            }).format(new Date());
+
+            const out = {
+              resultType,
+              lastResult,
+              rank: rankText,
+              nextMatch,
+              updatedNote: `Auto · HKT ${nowHkt}`
+            };
+            fs.writeFileSync("mufc.json", JSON.stringify(out, null, 2) + "\n");
+          }
+          main().catch(err => { console.error(err); process.exit(1); });
+          EOF
+
+      - name: Commit mufc.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mufc.json
+          git diff --staged --quiet || git commit -m "chore: update Manchester United data"
+          git push
