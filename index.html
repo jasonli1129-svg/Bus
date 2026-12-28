@@ -51,7 +51,7 @@
     /* 最頂一行：日曆時間 + 天氣警告 + 曼聯 */
     .top-bar {
       display: grid;
-      grid-template-columns: 325px 245px minmax(0, 1fr);
+      grid-template-columns: 315px 235px minmax(0, 1fr);
       gap: 14px;
       align-items: stretch;
       flex-shrink: 0;
@@ -109,7 +109,7 @@
       flex: 1;
     }
     .clock-txt {
-      font-size: 1.9rem;
+      font-size: 1.85rem;
       font-weight: 800;
       line-height: 1;
       font-variant-numeric: tabular-nums;
@@ -171,7 +171,7 @@
       min-width: 0;
     }
     .weather-temp {
-      font-size: 2.2rem;
+      font-size: 2.15rem;
       font-weight: 800;
       color: var(--blue);
       line-height: 1;
@@ -218,7 +218,7 @@
       border-color: rgba(255, 176, 32, 0.45);
     }
 
-    /* 曼聯卡：左邊 Man Utd + 排名，右邊上下兩行賽果／下場 */
+    /* 曼聯卡：左 Man Utd，右三行（上場賽果 / 排名 / 下場對手及時間） */
     .mufc-box {
       display: flex;
       align-items: center;
@@ -228,7 +228,6 @@
       background: linear-gradient(90deg, var(--mufc-bg), rgba(16, 21, 31, 0.92) 45%);
       border: 1px solid rgba(218, 41, 28, 0.45);
       min-width: 0;
-      overflow: hidden;
     }
     .mufc-brand {
       display: flex;
@@ -237,65 +236,72 @@
       flex-shrink: 0;
     }
     .mufc-crest {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       background: var(--mufc);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 0.88rem;
+      font-size: 0.95rem;
       color: #ffe500;
       box-shadow: 0 0 12px rgba(218, 41, 28, 0.35);
     }
-    .mufc-id {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
     .mufc-title {
-      font-size: 1rem;
+      font-size: 1.08rem;
       font-weight: 800;
       color: #fff;
       white-space: nowrap;
-      line-height: 1.1;
-    }
-    .mufc-rank {
-      display: inline-flex;
-      align-items: center;
-      width: fit-content;
-      padding: 2px 8px;
-      border-radius: 7px;
-      background: rgba(218, 41, 28, 0.28);
-      color: #fecaca;
-      font-size: 0.82rem;
-      font-weight: 800;
-      white-space: nowrap;
+      line-height: 1.15;
     }
     .mufc-lines {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
       flex: 1;
     }
+    .mufc-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      line-height: 1.25;
+    }
+    .mufc-k {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
     .mufc-val {
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 800;
       color: #fff;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.22;
     }
     .mufc-val.win  { color: var(--green); }
     .mufc-val.draw { color: var(--muted); }
     .mufc-val.loss { color: #fb7185; }
-    .mufc-val.next { color: #fbbf24; font-weight: 700; }
+    .mufc-rank {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background: rgba(218, 41, 28, 0.28);
+      color: #fecaca;
+      font-size: 0.86rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .mufc-val.next {
+      color: #fbbf24;
+      font-weight: 700;
+    }
 
-    /* 下半部兩大欄：美景花園 ｜ 青槐樓 */
+    /* 下半部兩大欄：美景花園 ｜ 長青邨青槐樓 */
     .columns {
       flex: 1;
       display: grid;
@@ -323,7 +329,7 @@
       border-bottom: 1px solid var(--card-border);
     }
     .panel-title-wrap { display: flex; align-items: baseline; gap: 12px; }
-    .panel-title { font-size: 1.65rem; font-weight: 800; color: #fff; }
+    .panel-title { font-size: 1.6rem; font-weight: 800; color: #fff; }
     .walk-hint { font-size: 0.96rem; color: var(--muted); }
     .panel-count {
       font-size: 0.95rem;
@@ -462,14 +468,21 @@
       <div class="mufc-box">
         <div class="mufc-brand">
           <div class="mufc-crest">MU</div>
-          <div class="mufc-id">
-            <div class="mufc-title">Man Utd</div>
-            <div class="mufc-rank" id="mufcRank">--</div>
-          </div>
+          <div class="mufc-title">Man Utd</div>
         </div>
         <div class="mufc-lines">
-          <div class="mufc-val draw" id="mufcLast">--</div>
-          <div class="mufc-val next" id="mufcNext">TBA</div>
+          <div class="mufc-row">
+            <span class="mufc-k">上場賽果</span>
+            <span class="mufc-val draw" id="mufcLast">--</span>
+          </div>
+          <div class="mufc-row">
+            <span class="mufc-k">排名</span>
+            <span class="mufc-rank" id="mufcRank">--</span>
+          </div>
+          <div class="mufc-row">
+            <span class="mufc-k">下場</span>
+            <span class="mufc-val next" id="mufcNext">TBA</span>
+          </div>
         </div>
       </div>
     </div>
@@ -479,7 +492,7 @@
         <div class="panel-head">
           <div class="panel-title-wrap">
             <h2 class="panel-title">美景花園</h2>
-            <span class="walk-hint" id="walk-mayfair">步行約 3 分鐘</span>
+            <span class="walk-hint" id="walk-mayfair">步行約 3 至 5 分鐘</span>
           </div>
           <span class="panel-count" id="count-mayfair">0 班</span>
         </div>
@@ -489,8 +502,8 @@
       <section class="station-panel" id="panel-chingwai">
         <div class="panel-head">
           <div class="panel-title-wrap">
-            <h2 class="panel-title">青槐樓</h2>
-            <span class="walk-hint" id="walk-chingwai">步行約 5 分鐘</span>
+            <h2 class="panel-title">長青邨青槐樓</h2>
+            <span class="walk-hint" id="walk-chingwai">步行約 6 至 8 分鐘</span>
           </div>
           <span class="panel-count" id="count-chingwai">0 班</span>
         </div>
@@ -507,7 +520,7 @@
         <div class="controls" id="controls">
           <button class="tab-btn active" data-view="all">全部</button>
           <button class="tab-btn" data-view="mayfair">美景花園</button>
-          <button class="tab-btn" data-view="chingwai">青槐樓</button>
+          <button class="tab-btn" data-view="chingwai">長青邨青槐樓</button>
         </div>
         <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
       </div>
@@ -519,14 +532,16 @@
     const STATIONS = {
       mayfair: {
         label: "美景花園",
+        walkText: "步行約 3 至 5 分鐘",
         walkMin: 3,
         stops: [{ stopId: "TY184-S-1000-0", name: "美景花園", routes: ["243M", "241X", "249X"] }],
         pinned: ["243M"]
       },
       chingwai: {
-        label: "青槐樓",
-        walkMin: 5,
-        stops: [{ stopId: "TY182-S-1000-0", name: "青槐樓", routes: ["243M", "241X", "249X"] }],
+        label: "長青邨青槐樓",
+        walkText: "步行約 6 至 8 分鐘",
+        walkMin: 6,
+        stops: [{ stopId: "TY182-S-1000-0", name: "長青邨青槐樓", routes: ["243M", "241X", "249X"] }],
         pinned: ["243M"]
       }
     };
@@ -767,8 +782,8 @@
       const btn = e.target.closest(".tab-btn");
       if (btn) applyView(btn.dataset.view);
     });
-    document.getElementById("walk-mayfair").textContent = `步行約 ${STATIONS.mayfair.walkMin} 分鐘`;
-    document.getElementById("walk-chingwai").textContent = `步行約 ${STATIONS.chingwai.walkMin} 分鐘`;
+    document.getElementById("walk-mayfair").textContent = STATIONS.mayfair.walkText;
+    document.getElementById("walk-chingwai").textContent = STATIONS.chingwai.walkText;
 
     updateClock(); refreshBus(); refreshWeather(); refreshMufc();
     setInterval(updateClock, 1000);
