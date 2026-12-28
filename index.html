@@ -48,10 +48,10 @@
       transition: transform 1.2s ease;
     }
 
-    /* 最頂一行：日曆時間 + 天氣警告 + 曼聯（曼聯留足橫向空間） */
+    /* 最頂一行：日曆時間 + 天氣警告 + 曼聯 */
     .top-bar {
       display: grid;
-      grid-template-columns: 315px 280px minmax(0, 1fr);
+      grid-template-columns: 325px 245px minmax(0, 1fr);
       gap: 14px;
       align-items: stretch;
       flex-shrink: 0;
@@ -61,15 +61,15 @@
     .clock-box {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 10px 16px;
+      gap: 12px;
+      padding: 10px 14px;
       border-radius: 18px;
       background: rgba(16, 21, 31, 0.94);
       border: 1px solid var(--card-border);
       min-width: 0;
     }
     .cal-page {
-      width: 68px;
+      width: 64px;
       flex-shrink: 0;
       border-radius: 12px;
       overflow: hidden;
@@ -82,11 +82,10 @@
       color: #fff;
       font-size: 0.72rem;
       font-weight: 800;
-      letter-spacing: 0.5px;
       padding: 3px 0;
     }
     .cal-day {
-      font-size: 2rem;
+      font-size: 1.9rem;
       font-weight: 900;
       line-height: 1.08;
       color: #fff;
@@ -107,41 +106,57 @@
       justify-content: center;
       min-width: 0;
       gap: 2px;
+      flex: 1;
     }
     .clock-txt {
-      font-size: 1.95rem;
+      font-size: 1.9rem;
       font-weight: 800;
       line-height: 1;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
     .lunar-txt {
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      font-weight: 600;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .term-row {
+    .cal-badges {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: nowrap;
-      margin-top: 1px;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 2px;
     }
     .term-tag {
-      font-size: 0.72rem;
+      display: none;
+      font-size: 0.74rem;
       font-weight: 800;
-      padding: 1px 7px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--red-bg);
+      color: #ff8591;
+      border: 1px solid rgba(255, 92, 108, 0.45);
+      white-space: nowrap;
+    }
+    .term-tag.show { display: inline-block; }
+    .holiday-next {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
       border-radius: 6px;
       background: var(--amber-bg);
       color: var(--amber);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
-    .term-tag.is-today {
+    .holiday-next.is-today {
       background: var(--red-bg);
-      color: var(--red);
+      color: #ff8591;
     }
 
     /* 天氣與警告訊號 */
@@ -149,14 +164,14 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 18px;
       background: var(--blue-bg);
       border: 1px solid rgba(56, 189, 248, 0.35);
       min-width: 0;
     }
     .weather-temp {
-      font-size: 2.3rem;
+      font-size: 2.2rem;
       font-weight: 800;
       color: var(--blue);
       line-height: 1;
@@ -167,7 +182,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #cbd5e1;
       line-height: 1.2;
       min-width: 0;
@@ -175,7 +190,7 @@
     }
     .weather-place {
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -188,7 +203,7 @@
     }
     .warn-pill {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 5px;
@@ -203,12 +218,11 @@
       border-color: rgba(255, 176, 32, 0.45);
     }
 
-    /* 曼聯卡：調校字體同間距，避免塞爆 */
+    /* 曼聯卡：左邊 Man Utd + 排名，右邊上下兩行賽果／下場 */
     .mufc-box {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
       padding: 10px 18px;
       border-radius: 18px;
       background: linear-gradient(90deg, var(--mufc-bg), rgba(16, 21, 31, 0.92) 45%);
@@ -223,8 +237,8 @@
       flex-shrink: 0;
     }
     .mufc-crest {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       background: var(--mufc);
       display: flex;
@@ -235,24 +249,38 @@
       color: #ffe500;
       box-shadow: 0 0 12px rgba(218, 41, 28, 0.35);
     }
-    .mufc-title { font-size: 0.98rem; font-weight: 800; color: #fff; white-space: nowrap; }
-    .mufc-sub { font-size: 0.72rem; color: #fca5a5; white-space: nowrap; }
-
-    .mufc-stats {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 1.35fr);
+    .mufc-id {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .mufc-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .mufc-rank {
+      display: inline-flex;
       align-items: center;
-      gap: 14px;
+      width: fit-content;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: rgba(218, 41, 28, 0.28);
+      color: #fecaca;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .mufc-lines {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
       min-width: 0;
       flex: 1;
     }
-    .mufc-item {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .mufc-label { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
     .mufc-val {
       font-size: 0.96rem;
       font-weight: 800;
@@ -260,22 +288,12 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.22;
     }
     .mufc-val.win  { color: var(--green); }
     .mufc-val.draw { color: var(--muted); }
     .mufc-val.loss { color: #fb7185; }
-    .mufc-val.next { color: #fbbf24; }
-    .mufc-rank {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 8px;
-      background: rgba(218, 41, 28, 0.25);
-      color: #fecaca;
-      font-size: 0.9rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
+    .mufc-val.next { color: #fbbf24; font-weight: 700; }
 
     /* 下半部兩大欄：美景花園 ｜ 青槐樓 */
     .columns {
@@ -406,14 +424,14 @@
       .app { height: auto; width: 100%; min-height: 100vh; }
       .top-bar { grid-template-columns: 1fr; }
       .columns { grid-template-columns: 1fr; }
-      .mufc-stats { grid-template-columns: 1fr 1fr; }
+      .mufc-box { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
 <body>
   <div class="app" id="app">
     <div class="top-bar">
-      <!-- 左上角：日曆卡 + 時間 + 農曆 + 24節氣 -->
+      <!-- 左上角：日曆卡 + 時間 + 農曆 + 節氣（當日）+ 下個公眾假期 -->
       <div class="clock-box">
         <div class="cal-page">
           <div class="cal-month" id="calMonth">12月</div>
@@ -423,19 +441,19 @@
         <div class="clock-meta">
           <div class="clock-txt" id="clockText">--:--:--</div>
           <div class="lunar-txt" id="lunarText">農曆 --</div>
-          <div class="term-row">
-            <span class="term-tag" id="solarTermTag">節氣 --</span>
-            <span class="term-tag is-today" id="holidayTag" style="display:none;"></span>
+          <div class="cal-badges">
+            <span class="term-tag" id="solarTermTag"></span>
+            <span class="holiday-next" id="holidayNext">下個公眾假期：--</span>
           </div>
         </div>
       </div>
 
-      <!-- 天氣與警告訊號（風球／暴雨等） -->
+      <!-- 天氣與警告訊號 -->
       <div class="weather-box">
         <div class="weather-temp" id="weatherTemp">--°</div>
         <div class="weather-meta">
           <div id="weatherDesc">載入天氣中…</div>
-          <div class="weather-place" id="weatherPlace">香港天文台 · 荃灣 / 青衣</div>
+          <div class="weather-place" id="weatherPlace">天文台 · 荃灣 / 青衣</div>
           <div class="weather-warns" id="weatherWarns"></div>
         </div>
       </div>
@@ -444,29 +462,18 @@
       <div class="mufc-box">
         <div class="mufc-brand">
           <div class="mufc-crest">MU</div>
-          <div>
+          <div class="mufc-id">
             <div class="mufc-title">Man Utd</div>
-            <div class="mufc-sub" id="mufcNote">Fallback</div>
+            <div class="mufc-rank" id="mufcRank">--</div>
           </div>
         </div>
-        <div class="mufc-stats">
-          <div class="mufc-item">
-            <span class="mufc-label">上場賽果</span>
-            <span class="mufc-val draw" id="mufcLast">--</span>
-          </div>
-          <div class="mufc-item">
-            <span class="mufc-label">聯賽排名</span>
-            <span class="mufc-rank" id="mufcRank">--</span>
-          </div>
-          <div class="mufc-item">
-            <span class="mufc-label">下一場</span>
-            <span class="mufc-val next" id="mufcNext">TBA</span>
-          </div>
+        <div class="mufc-lines">
+          <div class="mufc-val draw" id="mufcLast">--</div>
+          <div class="mufc-val next" id="mufcNext">TBA</div>
         </div>
       </div>
     </div>
 
-    <!-- 下半部兩大欄 -->
     <div class="columns" id="columns">
       <section class="station-panel" id="panel-mayfair">
         <div class="panel-head">
@@ -524,16 +531,17 @@
       }
     };
 
-    const HOLIDAYS_HK = {
-      "2026-01-01": "元旦", "2026-02-17": "農曆年初一", "2026-02-18": "農曆年初二",
-      "2026-02-19": "農曆年初三", "2026-04-03": "耶穌受難節", "2026-04-04": "耶穌受難節翌日",
-      "2026-04-06": "清明節翌日", "2026-04-07": "復活節星期一補假", "2026-05-01": "勞動節",
-      "2026-05-25": "佛誕翌日", "2026-06-19": "端午節", "2026-07-01": "香港特別行政區成立紀念日",
-      "2026-09-26": "中秋節翌日", "2026-10-01": "國慶日", "2026-10-19": "重陽節翌日",
-      "2026-12-25": "聖誕節", "2026-12-26": "聖誕節後第一個周日"
-    };
+    const HOLIDAYS_HK = [
+      ["2026-01-01", "元旦"], ["2026-02-17", "農曆年初一"], ["2026-02-18", "農曆年初二"],
+      ["2026-02-19", "農曆年初三"], ["2026-04-03", "耶穌受難節"], ["2026-04-04", "耶穌受難節翌日"],
+      ["2026-04-06", "清明節翌日"], ["2026-04-07", "復活節星期一補假"], ["2026-05-01", "勞動節"],
+      ["2026-05-25", "佛誕翌日"], ["2026-06-19", "端午節"], ["2026-07-01", "特區成立紀念日"],
+      ["2026-09-26", "中秋節翌日"], ["2026-10-01", "國慶日"], ["2026-10-19", "重陽節翌日"],
+      ["2026-12-25", "聖誕節"], ["2026-12-26", "聖誕節後第一個周日"],
+      ["2027-01-01", "元旦"], ["2027-02-06", "農曆年初一"], ["2027-02-08", "農曆年初三"],
+      ["2027-02-09", "農曆年初四"]
+    ];
 
-    // 24 節氣表（2026–2027 適用）
     const SOLAR_TERMS = [
       ["2026-01-05", "小寒"], ["2026-01-20", "大寒"], ["2026-02-04", "立春"], ["2026-02-18", "雨水"],
       ["2026-03-05", "驚蟄"], ["2026-03-20", "春分"], ["2026-04-05", "清明"], ["2026-04-20", "穀雨"],
@@ -544,64 +552,79 @@
       ["2027-01-05", "小寒"], ["2027-01-20", "大寒"], ["2027-02-04", "立春"], ["2027-02-19", "雨水"]
     ];
 
+    const LUNAR_MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "臘"];
+    const LUNAR_DAYS = [
+      "", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+      "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+      "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"
+    ];
+
     let elapsedSec = 0;
     const pad2 = n => String(n).padStart(2, "0");
 
-    function getSolarTermInfo(isoKey) {
-      const todayMatch = SOLAR_TERMS.find(([d]) => d === isoKey);
-      if (todayMatch) return { text: `今日 · ${todayMatch[1]}`, isToday: true };
-      const next = SOLAR_TERMS.find(([d]) => d > isoKey);
-      if (next) {
-        const [, mm, dd] = next[0].split("-");
-        return { text: `下節氣 ${Number(mm)}/${Number(dd)} ${next[1]}`, isToday: false };
+    function formatChineseLunar(now) {
+      try {
+        const fmt = new Intl.DateTimeFormat("zh-HK-u-ca-chinese", {
+          timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric"
+        });
+        const parts = fmt.formatToParts(now);
+        const mPart = parts.find(p => p.type === "month")?.value || "";
+        const dPart = Number(parts.find(p => p.type === "day")?.value || 0);
+        const isLeap = /閏|leap/i.test(mPart);
+        const mNum = Number(String(mPart).replace(/[^\d]/g, ""));
+        if (!mNum || !dPart) return "";
+        const mName = `${isLeap ? "閏" : ""}${LUNAR_MONTHS[mNum - 1] || mNum}月`;
+        const dName = LUNAR_DAYS[dPart] || `${dPart}`;
+        return `農曆 ${mName}${dName}`;
+      } catch (_) {
+        return "";
       }
-      return { text: "節氣 --", isToday: false };
     }
 
     function updateClock() {
       const now = new Date();
-      const parts = new Intl.DateTimeFormat("en-CA", {
+      const isoKey = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit"
       }).format(now);
-      const [, mm, dd] = parts.split("-");
-
-      const weekday = new Intl.DateTimeFormat("zh-HK", {
-        timeZone: "Asia/Hong_Kong", weekday: "long"
-      }).format(now);
-
+      const [, mm, dd] = isoKey.split("-");
+      const weekday = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", weekday: "long" }).format(now);
       const timeStr = new Intl.DateTimeFormat("zh-HK", {
         timeZone: "Asia/Hong_Kong", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
       }).format(now);
 
-      // 農曆
-      let lunarStr = "";
-      try {
-        lunarStr = new Intl.DateTimeFormat("zh-HK-u-ca-chinese", {
-          timeZone: "Asia/Hong_Kong", month: "long", day: "numeric"
-        }).format(now);
-      } catch (_) {}
+      const todayHol = HOLIDAYS_HK.find(([d]) => d === isoKey);
+      const nextHol = HOLIDAYS_HK.find(([d]) => d >= isoKey);
 
-      const hol = HOLIDAYS_HK[parts];
       document.getElementById("calMonth").textContent = `${Number(mm)}月`;
       document.getElementById("calDay").textContent = Number(dd);
       const weekEl = document.getElementById("calWeek");
       weekEl.textContent = weekday;
-      weekEl.classList.toggle("is-holiday", Boolean(hol));
+      weekEl.classList.toggle("is-holiday", Boolean(todayHol));
 
       document.getElementById("clockText").textContent = timeStr;
-      document.getElementById("lunarText").textContent = lunarStr ? `農曆 ${lunarStr}` : "農曆 --";
+      document.getElementById("lunarText").textContent = formatChineseLunar(now) || "農曆 --";
 
-      const termInfo = getSolarTermInfo(parts);
+      const termToday = SOLAR_TERMS.find(([d]) => d === isoKey);
       const termEl = document.getElementById("solarTermTag");
-      termEl.textContent = termInfo.text;
-      termEl.classList.toggle("is-today", termInfo.isToday);
-
-      const holEl = document.getElementById("holidayTag");
-      if (hol) {
-        holEl.textContent = hol;
-        holEl.style.display = "inline-block";
+      if (termToday) {
+        termEl.textContent = `節氣 · ${termToday[1]}`;
+        termEl.classList.add("show");
       } else {
-        holEl.style.display = "none";
+        termEl.textContent = "";
+        termEl.classList.remove("show");
+      }
+
+      const holNextEl = document.getElementById("holidayNext");
+      if (todayHol) {
+        holNextEl.textContent = `今日假期：${todayHol[1]}`;
+        holNextEl.classList.add("is-today");
+      } else if (nextHol) {
+        const [, hMm, hDd] = nextHol[0].split("-");
+        holNextEl.textContent = `下個公眾假期：${Number(hMm)}月${Number(hDd)}日${nextHol[1]}`;
+        holNextEl.classList.remove("is-today");
+      } else {
+        holNextEl.textContent = "下個公眾假期：--";
+        holNextEl.classList.remove("is-today");
       }
     }
 
@@ -692,7 +715,6 @@
           fetch("https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc", { cache: "no-store" }),
           fetch("https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=tc", { cache: "no-store" })
         ]);
-
         if (rhrRes.ok) {
           const data = await rhrRes.json();
           const pick = (data?.temperature?.data || []).find(t => /青衣|荃灣/.test(t.place)) || data?.temperature?.data?.[0];
@@ -703,8 +725,6 @@
           const hum = data?.humidity?.data?.[0]?.value;
           document.getElementById("weatherDesc").textContent = hum != null ? `濕度 ${hum}%` : "實時天氣";
         }
-
-        // 解析天文台生效中警告（風球、暴雨、雷暴、酷熱／寒冷等）
         const pills = [];
         if (warnRes.ok) {
           const warns = await warnRes.json();
@@ -730,7 +750,6 @@
         lastEl.className = `mufc-val ${m.resultType || "draw"}`;
         document.getElementById("mufcRank").textContent = m.rank || "--";
         document.getElementById("mufcNext").textContent = m.nextMatch || "TBA";
-        document.getElementById("mufcNote").textContent = m.updatedNote || "Auto";
       } catch (_) {}
     }
 
@@ -751,11 +770,7 @@
     document.getElementById("walk-mayfair").textContent = `步行約 ${STATIONS.mayfair.walkMin} 分鐘`;
     document.getElementById("walk-chingwai").textContent = `步行約 ${STATIONS.chingwai.walkMin} 分鐘`;
 
-    updateClock();
-    refreshBus();
-    refreshWeather();
-    refreshMufc();
-
+    updateClock(); refreshBus(); refreshWeather(); refreshMufc();
     setInterval(updateClock, 1000);
     setInterval(() => {
       elapsedSec += 1;
