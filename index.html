@@ -109,7 +109,6 @@
     }
     .warn-pill.amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(255, 176, 32, 0.45); }
 
-    /* 曼聯卡：只留紅底黃字 MU + 排名，右邊上下兩行防爆 */
     .mufc-box {
       display: flex;
       align-items: center;
@@ -175,7 +174,6 @@
     .mufc-val.loss { color: #fb7185; }
     .mufc-val.next { color: #fbbf24; font-weight: 700; }
 
-    /* 巴士區域：緊湊高密度排版，確保一屏顯示更多路線與完整目的地 */
     .columns { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; min-height: 0; }
     .columns.single-col { grid-template-columns: minmax(0, 1fr); }
 
@@ -293,7 +291,7 @@
     .eta-primary.missed { color: #94a3b8; }
     .eta-unit { font-size: 0.72rem; font-weight: 600; color: var(--muted); margin-left: 2px; }
 
-    .empty { margin: auto; color: var(--muted); font-size: 1.1rem; text-align: center; padding: 24px 16px; }
+    .empty { margin: auto; color: var(--muted); font-size: 1.05rem; text-align: center; padding: 24px 16px; }
 
     footer {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -378,7 +376,7 @@
             <h2 class="panel-title">美景花園</h2>
             <span class="walk-hint" id="walk-mayfair">步行約 3 至 5 分鐘</span>
           </div>
-          <span class="panel-count" id="count-mayfair">0 班</span>
+          <span class="panel-count" id="count-mayfair">0 條</span>
         </div>
         <div class="rows" id="rows-mayfair"></div>
       </section>
@@ -389,7 +387,7 @@
             <h2 class="panel-title">長青邨青槐樓</h2>
             <span class="walk-hint" id="walk-chingwai">步行約 6 至 8 分鐘</span>
           </div>
-          <span class="panel-count" id="count-chingwai">0 班</span>
+          <span class="panel-count" id="count-chingwai">0 條</span>
         </div>
         <div class="rows" id="rows-chingwai"></div>
       </section>
@@ -416,16 +414,16 @@
     const STATIONS = {
       mayfair: {
         label: "美景花園",
-        keyword: "美景花園",
         walkText: "步行約 3 至 5 分鐘",
         walkMin: 3,
+        stopIds: ["TY184-S-1000-0"],
         pinned: ["243M", "241X", "249X"]
       },
       chingwai: {
         label: "長青邨青槐樓",
-        keyword: "青槐樓",
         walkText: "步行約 6 至 8 分鐘",
         walkMin: 6,
+        stopIds: ["TY182-S-1000-0"],
         pinned: ["243M", "241X", "249X"]
       }
     };
@@ -443,265 +441,4 @@
 
     const SOLAR_TERMS = [
       ["2026-01-05", "小寒"], ["2026-01-20", "大寒"], ["2026-02-04", "立春"], ["2026-02-18", "雨水"],
-      ["2026-03-05", "驚蟄"], ["2026-03-20", "春分"], ["2026-04-05", "清明"], ["2026-04-20", "穀雨"],
-      ["2026-05-05", "立夏"], ["2026-05-21", "小滿"], ["2026-06-05", "芒種"], ["2026-06-21", "夏至"],
-      ["2026-07-07", "小暑"], ["2026-07-23", "大暑"], ["2026-08-07", "立秋"], ["2026-08-23", "處暑"],
-      ["2026-09-07", "白露"], ["2026-09-23", "秋分"], ["2026-10-08", "寒露"], ["2026-10-23", "霜降"],
-      ["2026-11-07", "立冬"], ["2026-11-22", "小雪"], ["2026-12-07", "大雪"], ["2026-12-22", "冬至"],
-      ["2027-01-05", "小寒"], ["2027-01-20", "大寒"], ["2027-02-04", "立春"], ["2027-02-19", "雨水"]
-    ];
-
-    const LUNAR_MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "臘"];
-    const LUNAR_DAYS = [
-      "", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
-      "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
-      "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"
-    ];
-
-    let elapsedSec = 0;
-    let resolvedStops = { mayfair: null, chingwai: null };
-    const pad2 = n => String(n).padStart(2, "0");
-
-    function formatChineseLunar(now) {
-      try {
-        const fmt = new Intl.DateTimeFormat("zh-HK-u-ca-chinese", {
-          timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric"
-        });
-        const parts = fmt.formatToParts(now);
-        const mPart = parts.find(p => p.type === "month")?.value || "";
-        const dPart = Number(parts.find(p => p.type === "day")?.value || 0);
-        const isLeap = /閏|leap/i.test(mPart);
-        const mNum = Number(String(mPart).replace(/[^\d]/g, ""));
-        if (!mNum || !dPart) return "";
-        return `農曆 ${isLeap ? "閏" : ""}${LUNAR_MONTHS[mNum - 1] || mNum}月${LUNAR_DAYS[dPart] || dPart}`;
-      } catch (_) { return ""; }
-    }
-
-    function updateClock() {
-      const now = new Date();
-      const isoKey = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit"
-      }).format(now);
-      const [, mm, dd] = isoKey.split("-");
-      const weekday = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", weekday: "long" }).format(now);
-      const timeStr = new Intl.DateTimeFormat("zh-HK", {
-        timeZone: "Asia/Hong_Kong", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-      }).format(now);
-
-      const todayHol = HOLIDAYS_HK.find(([d]) => d === isoKey);
-      const nextHol = HOLIDAYS_HK.find(([d]) => d >= isoKey);
-
-      document.getElementById("calMonth").textContent = `${Number(mm)}月`;
-      document.getElementById("calDay").textContent = Number(dd);
-      const weekEl = document.getElementById("calWeek");
-      weekEl.textContent = weekday;
-      weekEl.classList.toggle("is-holiday", Boolean(todayHol));
-
-      document.getElementById("clockText").textContent = timeStr;
-      document.getElementById("lunarText").textContent = formatChineseLunar(now) || "農曆 --";
-
-      const termToday = SOLAR_TERMS.find(([d]) => d === isoKey);
-      const termEl = document.getElementById("solarTermTag");
-      if (termToday) {
-        termEl.textContent = `節氣 · ${termToday[1]}`;
-        termEl.classList.add("show");
-      } else {
-        termEl.textContent = "";
-        termEl.classList.remove("show");
-      }
-
-      const holNextEl = document.getElementById("holidayNext");
-      if (todayHol) {
-        holNextEl.textContent = `今日假期：${todayHol[1]}`;
-        holNextEl.classList.add("is-today");
-      } else if (nextHol) {
-        const [, hMm, hDd] = nextHol[0].split("-");
-        holNextEl.textContent = `下個公眾假期：${Number(hMm)}月${Number(hDd)}日${nextHol[1]}`;
-        holNextEl.classList.remove("is-today");
-      } else {
-        holNextEl.textContent = "下個公眾假期：--";
-        holNextEl.classList.remove("is-today");
-      }
-    }
-
-    function routePillClass(route) {
-      if (/^A|^E/.test(route)) return "airport";
-      if (/^9|^6|^1/.test(route)) return "cross";
-      if (/X$|P$/.test(route)) return "express";
-      return "";
-    }
-
-    function faceSvg(type) {
-      if (type === "ok") return `<svg class="face-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.5 14.5c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3" stroke-linecap="round"/></svg>`;
-      if (type === "go-now") return `<svg class="face-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.5 15.5h7" stroke-linecap="round"/></svg>`;
-      return `<svg class="face-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.5 16.5c1-1.5 2.2-2.2 3.5-2.2s2.5.7 3.5 2.2" stroke-linecap="round"/></svg>`;
-    }
-
-    async function resolveStopIds() {
-      const res = await fetch("https://data.etabus.gov.hk/v1/transport/kmb/stop", { cache: "no-store" });
-      if (!res.ok) throw new Error(`KMB stop list HTTP ${res.status}`);
-      const list = (await res.json()).data || [];
-      const findStopsByName = (keyword) =>
-        list.filter(s => (s.name_tc || "").includes(keyword)).map(s => s.stop);
-      resolvedStops.mayfair = findStopsByName(STATIONS.mayfair.keyword);
-      resolvedStops.chingwai = findStopsByName(STATIONS.chingwai.keyword);
-    }
-
-    async function fetchKmbStopEtas(stopId) {
-      const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${encodeURIComponent(stopId)}`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`KMB HTTP ${res.status}`);
-      return (await res.json()).data || [];
-    }
-
-    function buildRowsForStation(stationKey, allEtas) {
-      const cfg = STATIONS[stationKey];
-      const now = Date.now();
-      const grouped = new Map();
-      for (const item of allEtas) {
-        if (!item.eta) continue;
-        const route = item.route;
-        const etaMs = new Date(item.eta).getTime();
-        const diffMin = Math.round((etaMs - now) / 60000);
-        if (diffMin < -2) continue;
-        const key = `${route}__${item.dir}__${item.dest_tc || ""}`;
-        if (!grouped.has(key)) {
-          grouped.set(key, {
-            route,
-            dest: item.dest_tc || "前往目的地",
-            rmk: item.rmk_tc || "",
-            etas: []
-          });
-        }
-        grouped.get(key).etas.push({ diffMin, etaMs });
-      }
-      const rows = [];
-      for (const g of grouped.values()) {
-        g.etas.sort((a, b) => a.etaMs - b.etaMs);
-        const primary = g.etas.find(e => e.diffMin >= cfg.walkMin) || g.etas[0];
-        if (!primary) continue;
-        const isPinned = cfg.pinned.includes(g.route);
-        let state = "ok", tagText = "趕得切";
-        if (primary.diffMin < cfg.walkMin - 1) { state = "missed"; tagText = "啱啱走"; }
-        else if (primary.diffMin <= cfg.walkMin + 2) { state = "go-now"; tagText = "即刻落樓"; }
-        rows.push({
-          ...g,
-          primaryMin: primary.diffMin,
-          extraMins: g.etas.slice(1, 3).map(e => e.diffMin),
-          isPinned,
-          state,
-          tagText
-        });
-      }
-      rows.sort((a, b) => {
-        if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
-        return a.primaryMin - b.primaryMin;
-      });
-      return rows;
-    }
-
-    function renderStation(stationKey, rows) {
-      const rowsEl = document.getElementById(`rows-${stationKey}`);
-      document.getElementById(`count-${stationKey}`).textContent = `${rows.length} 條`;
-      if (!rows.length) { rowsEl.innerHTML = `<div class="empty">暫時未有實時到站資料</div>`; return; }
-      rowsEl.innerHTML = rows.map(r => {
-        const minText = r.primaryMin <= 0 ? "即將" : `${r.primaryMin}`;
-        const unitText = r.primaryMin <= 0 ? "到站" : "分鐘";
-        const chipsHtml = r.extraMins.map((m, idx) => `<span class="chip ${idx === 0 && r.state !== "missed" ? "next-ok" : ""}">${m <= 0 ? "到站" : `${m}分`}</span>`).join("");
-        return `<div class="row ${r.isPinned ? "pinned" : ""} ${r.state === "go-now" ? "go-now" : ""} ${r.state === "missed" ? "missed" : ""}">
-          <div class="route-pill ${routePillClass(r.route)}">${r.route}</div>
-          <div class="meta">
-            <div class="dest-row">
-              <div class="dest">${r.dest}</div>
-              ${r.isPinned ? `<span class="pin-badge">常搭</span>` : ""}
-            </div>
-            <div class="sub">${r.rmk || STATIONS[stationKey].label}</div>
-          </div>
-          <div class="eta-col">
-            <div class="eta-chips">${chipsHtml}</div>
-            <span class="status-tag ${r.state}">${faceSvg(r.state)}${r.tagText}</span>
-            <div class="eta-primary ${r.state}">${minText}<span class="eta-unit">${unitText}</span></div>
-          </div>
-        </div>`;
-      }).join("");
-    }
-
-    async function refreshBus() {
-      const statusEl = document.getElementById("statusText");
-      try {
-        if (!resolvedStops.mayfair || !resolvedStops.chingwai) {
-          await resolveStopIds();
-        }
-        const [mArrays, cArrays] = await Promise.all([
-          Promise.all((resolvedStops.mayfair || []).map(id => fetchKmbStopEtas(id).catch(() => []))),
-          Promise.all((resolvedStops.chingwai || []).map(id => fetchKmbStopEtas(id).catch(() => [])))
-        ]);
-        const mData = mArrays.flat();
-        const cData = cArrays.flat();
-        renderStation("mayfair", buildRowsForStation("mayfair", mData));
-        renderStation("chingwai", buildRowsForStation("chingwai", cData));
-        const now = new Date();
-        statusEl.textContent = `已更新 · ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
-      } catch (err) {
-        statusEl.textContent = `巴士資料暫時未能更新（${err.message}）`;
-      }
-    }
-
-    async function refreshWeather() {
-      try {
-        const [rhrRes, warnRes] = await Promise.all([
-          fetch("https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc", { cache: "no-store" }),
-          fetch("https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=tc", { cache: "no-store" })
-        ]);
-        if (rhrRes.ok) {
-          const data = await rhrRes.json();
-          const pick = (data?.temperature?.data || []).find(t => /青衣|荃灣/.test(t.place)) || data?.temperature?.data?.[0];
-          if (pick) {
-            document.getElementById("weatherTemp").textContent = `${pick.value}°`;
-            document.getElementById("weatherPlace").textContent = `天文台 · ${pick.place}`;
-          }
-          const hum = data?.humidity?.data?.[0]?.value;
-          document.getElementById("weatherDesc").textContent = hum != null ? `濕度 ${hum}%` : "實時天氣";
-        }
-        const pills = [];
-        if (warnRes.ok) {
-          const warns = await warnRes.json();
-          for (const key of Object.keys(warns || {})) {
-            const w = warns[key];
-            if (!w || !w.name) continue;
-            const label = w.type ? `${w.name} (${w.type})` : w.name;
-            const isSevere = /熱帶氣旋|八號|九號|十號|紅色暴雨|黑色暴雨/.test(label);
-            pills.push(`<span class="warn-pill ${isSevere ? "" : "amber"}">${label}</span>`);
-          }
-        }
-        document.getElementById("weatherWarns").innerHTML = pills.join("");
-      } catch (_) {}
-    }
-
-    async function refreshMufc() {
-      try {
-        const res = await fetch(`./mufc.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const m = await res.json();
-        const lastEl = document.getElementById("mufcLast");
-        lastEl.textContent = m.lastResult || "--";
-        lastEl.className = `mufc-val ${m.resultType || "draw"}`;
-        document.getElementById("mufcRank").textContent = m.rank || "--";
-        document.getElementById("mufcNext").textContent = m.nextMatch || "TBA";
-      } catch (_) {}
-    }
-
-    function applyView(view) {
-      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.view === view));
-      const cols = document.getElementById("columns");
-      const pMay = document.getElementById("panel-mayfair");
-      const pChing = document.getElementById("panel-chingwai");
-      cols.classList.toggle("single-col", view !== "all");
-      pMay.style.display = view === "chingwai" ? "none" : "";
-      pChing.style.display = view === "mayfair" ? "none" : "";
-    }
-
-    document.getElementById("controls").addEventListener("click", e => {
-      const btn = e.target.closest(".tab-btn");
-      if (btn) applyView(btn.dataset.view);
-    });
-    document.getElementById("walk-mayfair").textContent = STATIONS
+      ["2026-0
