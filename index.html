@@ -5,38 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>樓下巴士實時情報</title>
   <style>
-    :root {
-      --bg: #07090d;
-      --panel: #10151f;
-      --card: #161d2b;
-      --card-border: #263248;
-      --text: #f3f6fb;
-      --muted: #8b9bb4;
-      --amber: #ffb020;
-      --amber-bg: rgba(255, 176, 32, 0.16);
-      --green: #34d399;
-      --green-bg: rgba(52, 211, 153, 0.14);
-      --red: #ff5c6c;
-      --red-bg: rgba(255, 92, 108, 0.18);
-      --mufc: #da291c;
-      --mufc-bg: rgba(218, 41, 28, 0.14);
-      --blue: #38bdf8;
-      --blue-bg: rgba(56, 189, 248, 0.14);
-      --shift-x: 0px;
-      --shift-y: 0px;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
       width: 100%;
       height: 100%;
-      background: radial-gradient(circle at 50% -15%, #162238 0%, var(--bg) 58%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang HK", "Noto Sans HK", "Microsoft JhengHei", sans-serif;
+      background: #07090d;
+      color: #f3f6fb;
+      font-family: "PingFang HK", "Noto Sans HK", "Microsoft JhengHei", sans-serif;
       overflow: hidden;
     }
-
     .app {
       height: 100vh;
       width: 100vw;
@@ -44,154 +21,107 @@
       flex-direction: column;
       padding: 12px 18px 10px;
       gap: 10px;
-      transform: translate(var(--shift-x), var(--shift-y));
-      transition: transform 1.2s ease;
     }
-
+    .err-bar {
+      display: none;
+      background: #7f1d1d;
+      color: #fecaca;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
     .top-bar {
       display: grid;
-      grid-template-columns: 280px 205px minmax(0, 1.55fr);
+      grid-template-columns: 280px 210px 1fr;
       gap: 12px;
-      align-items: stretch;
       flex-shrink: 0;
     }
-
-    .clock-box {
+    .box {
+      background: #10151f;
+      border: 1px solid #263248;
+      border-radius: 14px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 16px;
-      background: rgba(16, 21, 31, 0.94);
-      border: 1px solid var(--card-border);
+      gap: 12px;
       min-width: 0;
     }
     .cal-page {
-      width: 56px;
-      flex-shrink: 0;
-      border-radius: 10px;
-      overflow: hidden;
+      width: 54px;
       background: #1a2333;
       border: 1px solid #2f3e58;
+      border-radius: 9px;
       text-align: center;
-    }
-    .cal-month { background: var(--red); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 2px 0; }
-    .cal-day { font-size: 1.65rem; font-weight: 900; line-height: 1.08; color: #fff; padding: 2px 0 0; font-variant-numeric: tabular-nums; }
-    .cal-week { font-size: 0.68rem; font-weight: 700; color: var(--muted); padding-bottom: 3px; }
-    .cal-week.is-holiday { color: var(--red); }
-
-    .clock-meta { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 2px; flex: 1; }
-    .clock-txt { font-size: 1.7rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .lunar-txt { font-size: 0.82rem; color: #e2e8f0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cal-badges { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 1px; }
-    .term-tag {
-      display: none; font-size: 0.7rem; font-weight: 800; padding: 1px 6px; border-radius: 5px;
-      background: var(--red-bg); color: #ff8591; border: 1px solid rgba(255, 92, 108, 0.45); white-space: nowrap;
-    }
-    .term-tag.show { display: inline-block; }
-    .holiday-next {
-      font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: 5px;
-      background: var(--amber-bg); color: var(--amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
-    }
-    .holiday-next.is-today { background: var(--red-bg); color: #ff8591; }
-
-    .weather-box {
-      display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 16px;
-      background: var(--blue-bg); border: 1px solid rgba(56, 189, 248, 0.35); min-width: 0;
-    }
-    .weather-temp { font-size: 1.95rem; font-weight: 800; color: var(--blue); line-height: 1; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-    .weather-meta { display: flex; flex-direction: column; gap: 2px; font-size: 0.82rem; color: #cbd5e1; line-height: 1.18; min-width: 0; flex: 1; }
-    .weather-place { color: var(--muted); font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .weather-warns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-    .warn-pill {
-      display: inline-block; font-size: 0.68rem; font-weight: 800; padding: 1px 6px; border-radius: 5px;
-      background: var(--red-bg); color: #ff8591; border: 1px solid rgba(255, 92, 108, 0.45); white-space: nowrap;
-    }
-    .warn-pill.amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(255, 176, 32, 0.45); }
-
-    .mufc-box {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 8px 16px;
-      border-radius: 16px;
-      background: linear-gradient(90deg, var(--mufc-bg), rgba(16, 21, 31, 0.94) 42%);
-      border: 1px solid rgba(218, 41, 28, 0.45);
-      min-width: 0;
-    }
-    .mufc-brand {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
+      overflow: hidden;
       flex-shrink: 0;
     }
+    .cal-month { background: #ff5c6c; color: #fff; font-size: 0.7rem; font-weight: 800; padding: 2px 0; }
+    .cal-day { font-size: 1.6rem; font-weight: 900; line-height: 1.1; }
+    .cal-week { font-size: 0.68rem; color: #8b9bb4; padding-bottom: 3px; }
+    .clock-txt { font-size: 1.7rem; font-weight: 800; line-height: 1; }
+    .lunar-txt { font-size: 0.82rem; color: #e2e8f0; margin-top: 3px; font-weight: 700; }
+    .weather-temp { font-size: 2rem; font-weight: 800; color: #38bdf8; }
+    .weather-meta { font-size: 0.82rem; color: #cbd5e1; }
     .mufc-crest {
       width: 48px;
-      height: 32px;
+      height: 34px;
       border-radius: 8px;
-      background: var(--mufc);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 1rem;
-      letter-spacing: 0.5px;
+      background: #da291c;
       color: #ffe500;
-      box-shadow: 0 0 10px rgba(218, 41, 28, 0.35);
-    }
-    .mufc-rank {
-      display: inline-flex;
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: flex;
       align-items: center;
-      padding: 1px 7px;
-      border-radius: 6px;
-      background: rgba(218, 41, 28, 0.28);
-      color: #fecaca;
-      font-size: 0.74rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-    .mufc-lines {
-      display: flex;
-      flex-direction: column;
       justify-content: center;
-      gap: 3px;
-      min-width: 0;
-      flex: 1;
-    }
-    .mufc-row {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      min-width: 0;
-      line-height: 1.22;
-    }
-    .mufc-k { font-size: 0.74rem; color: var(--muted); font-weight: 700; flex-shrink: 0; }
-    .mufc-val { font-size: clamp(0.82rem, 0.94vw, 1.02rem); font-weight: 800; color: #fff; overflow-wrap: anywhere; }
-    .mufc-val.win  { color: var(--green); }
-    .mufc-val.draw { color: var(--muted); }
-    .mufc-val.loss { color: #fb7185; }
-    .mufc-val.next { color: #fbbf24; font-weight: 700; }
-
-    .columns { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; min-height: 0; }
-    .columns.single-col { grid-template-columns: minmax(0, 1fr); }
-
-    .station-panel {
-      background: var(--panel); border: 1px solid var(--card-border); border-radius: 18px;
-      display: flex; flex-direction: column; overflow: hidden; min-height: 0;
-    }
-    .panel-head {
-      display: flex; justify-content: space-between; align-items: center; padding: 8px 16px;
-      background: linear-gradient(90deg, rgba(255, 176, 32, 0.14), rgba(56, 189, 248, 0.05));
-      border-bottom: 1px solid var(--card-border);
       flex-shrink: 0;
     }
-    .panel-title-wrap { display: flex; align-items: baseline; gap: 10px; }
-    .panel-title { font-size: 1.28rem; font-weight: 800; color: #fff; }
-    .walk-hint { font-size: 0.84rem; color: var(--muted); }
-    .panel-count { font-size: 0.82rem; color: var(--amber); background: var(--amber-bg); padding: 2px 10px; border-radius: 999px; font-weight: 700; }
-
+    .mufc-rank {
+      font-size: 0.74rem;
+      background: rgba(218, 41, 28, 0.3);
+      color: #fecaca;
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-top: 3px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .mufc-lines { min-width: 0; flex: 1; }
+    .mufc-row { font-size: 0.9rem; line-height: 1.3; word-break: break-word; }
+    .mufc-k { color: #8b9bb4; font-size: 0.75rem; margin-right: 6px; }
+    .columns {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      min-height: 0;
+    }
+    .station-panel {
+      background: #10151f;
+      border: 1px solid #263248;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: rgba(255, 176, 32, 0.12);
+      border-bottom: 1px solid #263248;
+    }
+    .panel-title { font-size: 1.25rem; font-weight: 800; }
+    .walk-hint { font-size: 0.82rem; color: #8b9bb4; margin-left: 8px; }
+    .panel-count {
+      font-size: 0.8rem;
+      color: #ffb020;
+      background: rgba(255, 176, 32, 0.18);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
     .rows {
       flex: 1;
       overflow-y: auto;
@@ -202,96 +132,277 @@
     }
     .row {
       display: grid;
-      grid-template-columns: 76px minmax(0, 1fr) auto;
+      grid-template-columns: 74px 1fr auto;
       align-items: center;
       gap: 10px;
       padding: 6px 10px;
-      border-radius: 11px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: #161d2b;
+      border: 1px solid #263248;
     }
-    .row.pinned { border-color: rgba(56, 189, 248, 0.65); box-shadow: inset 4px 0 0 var(--blue); }
-    .row.go-now { border-color: rgba(255, 176, 32, 0.75); background: linear-gradient(90deg, rgba(255, 176, 32, 0.15), var(--card) 55%); }
-    .row.missed { opacity: 0.6; border-color: #1e2736; }
-
+    .row.pinned { border-left: 4px solid #38bdf8; }
     .route-pill {
-      display: flex; align-items: center; justify-content: center;
-      height: 36px; border-radius: 9px;
-      font-size: 1.25rem; font-weight: 900;
-      color: #0b0f17; background: var(--amber);
-    }
-    .route-pill.express { background: #fb7185; color: #fff; }
-    .route-pill.airport { background: #38bdf8; color: #07131d; }
-    .route-pill.cross { background: #c084fc; color: #12081d; }
-
-    .meta { min-width: 0; }
-    .dest-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .dest {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #f8fafc;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .pin-badge {
-      font-size: 0.68rem; font-weight: 800; color: var(--blue); background: var(--blue-bg);
-      border: 1px solid rgba(56, 189, 248, 0.45); padding: 1px 5px; border-radius: 5px; flex-shrink: 0;
-    }
-    .sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 1px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .eta-col {
+      height: 34px;
+      border-radius: 8px;
+      background: #ffb020;
+      color: #0b0f17;
+      font-size: 1.2rem;
+      font-weight: 900;
       display: flex;
       align-items: center;
-      gap: 8px;
-      justify-content: flex-end;
+      justify-content: center;
+    }
+    .dest { font-size: 1.02rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sub { font-size: 0.72rem; color: #8b9bb4; }
+    .eta-col { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .chip { font-size: 0.72rem; color: #cbd5e1; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; }
+    .eta-primary { font-size: 1.35rem; font-weight: 800; color: #34d399; min-width: 56px; text-align: right; }
+    .eta-primary.go-now { color: #ffb020; }
+    .eta-primary.missed { color: #94a3b8; }
+    .empty { color: #8b9bb4; text-align: center; padding: 28px 10px; font-size: 1rem; }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #8b9bb4;
+      font-size: 0.82rem;
+      padding: 0 4px;
       flex-shrink: 0;
     }
-    .eta-chips { display: flex; align-items: center; gap: 4px; }
-    .chip {
-      font-size: 0.74rem;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="err-bar" id="errBar"></div>
+
+    <div class="top-bar">
+      <div class="box">
+        <div class="cal-page">
+          <div class="cal-month" id="calMonth">--月</div>
+          <div class="cal-day" id="calDay">--</div>
+          <div class="cal-week" id="calWeek">星期--</div>
+        </div>
+        <div>
+          <div class="clock-txt" id="clockText">--:--:--</div>
+          <div class="lunar-txt" id="lunarText">農曆 --</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="weather-temp" id="weatherTemp">--°</div>
+        <div class="weather-meta">
+          <div id="weatherDesc">載入天氣中…</div>
+          <div id="weatherPlace">天文台 · 荃灣 / 青衣</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div>
+          <div class="mufc-crest">MU</div>
+          <div class="mufc-rank" id="mufcRank">--</div>
+        </div>
+        <div class="mufc-lines">
+          <div class="mufc-row"><span class="mufc-k">上場</span><span id="mufcLast">--</span></div>
+          <div class="mufc-row"><span class="mufc-k">下場</span><span id="mufcNext" style="color:#fbbf24;">TBA</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns">
+      <section class="station-panel">
+        <div class="panel-head">
+          <div><span class="panel-title">美景花園</span><span class="walk-hint">步行約 3 至 5 分鐘</span></div>
+          <span class="panel-count" id="count-mayfair">0 條</span>
+        </div>
+        <div class="rows" id="rows-mayfair"><div class="empty">載入中…</div></div>
+      </section>
+
+      <section class="station-panel">
+        <div class="panel-head">
+          <div><span class="panel-title">長青邨青槐樓</span><span class="walk-hint">步行約 6 至 8 分鐘</span></div>
+          <span class="panel-count" id="count-chingwai">0 條</span>
+        </div>
+        <div class="rows" id="rows-chingwai"><div class="empty">載入中…</div></div>
+      </section>
+    </div>
+
+    <footer>
+      <div id="statusText">啟動中…</div>
+      <div>每 30 秒自動更新</div>
+    </footer>
+  </div>
+
+  <script>
+    window.onerror = function (msg, url, line) {
+      var bar = document.getElementById("errBar");
+      bar.style.display = "block";
+      bar.textContent = "程式錯誤 (第 " + line + " 行)：" + msg;
+    };
+
+    var PINNED = ["243M", "241X", "249X"];
+    var LUNAR_MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "臘"];
+    var LUNAR_DAYS = ["", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
+    var cachedStops = null;
+
+    function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+    function updateClock() {
+      var now = new Date();
+      document.getElementById("calMonth").textContent = (now.getMonth() + 1) + "月";
+      document.getElementById("calDay").textContent = now.getDate();
+      var weeks = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+      document.getElementById("calWeek").textContent = weeks[now.getDay()];
+      document.getElementById("clockText").textContent =
+        pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
+      try {
+        var fmt = new Intl.DateTimeFormat("zh-HK-u-ca-chinese", { month: "numeric", day: "numeric" });
+        var parts = fmt.formatToParts(now);
+        var mVal = "", dVal = 0;
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i].type === "month") mVal = parts[i].value;
+          if (parts[i].type === "day") dVal = parseInt(parts[i].value, 10);
+        }
+        var mNum = parseInt(String(mVal).replace(/[^\d]/g, ""), 10);
+        if (mNum && dVal) {
+          document.getElementById("lunarText").textContent =
+            "農曆 " + (LUNAR_MONTHS[mNum - 1] || mNum) + "月" + (LUNAR_DAYS[dVal] || dVal);
+        }
+      } catch (e) {}
     }
-    .chip.next-ok { color: var(--green); background: var(--green-bg); }
 
-    .status-tag {
-      display: inline-flex; align-items: center; gap: 3px;
-      font-size: 0.72rem; font-weight: 700;
-      padding: 2px 6px; border-radius: 6px;
-      white-space: nowrap;
+    function getStops() {
+      if (cachedStops) return Promise.resolve(cachedStops);
+      return fetch("https://data.etabus.gov.hk/v1/transport/kmb/stop")
+        .then(function (r) {
+          if (!r.ok) throw new Error("KMB 站表 HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (j) {
+          var list = j.data || [];
+          var mayfair = [], chingwai = [];
+          for (var i = 0; i < list.length; i++) {
+            var name = list[i].name_tc || "";
+            if (name.indexOf("美景花園") !== -1) mayfair.push(list[i].stop);
+            if (name.indexOf("青槐樓") !== -1) chingwai.push(list[i].stop);
+          }
+          cachedStops = { mayfair: mayfair, chingwai: chingwai };
+          return cachedStops;
+        });
     }
-    .status-tag.ok { background: var(--green-bg); color: var(--green); }
-    .status-tag.go-now { background: var(--amber-bg); color: var(--amber); }
-    .status-tag.missed { background: rgba(139, 155, 180, 0.16); color: #94a3b8; }
-    .face-svg { width: 13px; height: 13px; flex-shrink: 0; }
 
-    .eta-primary {
-      font-size: 1.38rem;
-      font-weight: 800;
-      line-height: 1;
-      color: var(--green);
-      font-variant-numeric: tabular-nums;
-      min-width: 58px;
-      text-align: right;
-      white-space: nowrap;
+    function fetchStopEta(id) {
+      return fetch("https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/" + encodeURIComponent(id))
+        .then(function (r) { return r.ok ? r.json() : { data: [] }; })
+        .then(function (j) { return j.data || []; })
+        .catch(function () { return []; });
     }
-    .eta-primary.go-now { color: var(--amber); }
-    .eta-primary.missed { color: #94a3b8; }
-    .eta-unit { font-size: 0.72rem; font-weight: 600; color: var(--muted); margin-left: 2px; }
 
-    .empty { margin: auto; color: var(--muted); font-size: 1.05rem; text-align: center; padding: 24px 16px; line-height: 1.5; }
+    function renderStation(key, walkMin, allEtas) {
+      var rowsEl = document.getElementById("rows-" + key);
+      var countEl = document.getElementById("count-" + key);
+      var now = Date.now();
+      var map = {};
+      for (var i = 0; i < allEtas.length; i++) {
+        var item = allEtas[i];
+        if (!item.eta) continue;
+        var diff = Math.round((new Date(item.eta).getTime() - now) / 60000);
+        if (diff < -2) continue;
+        var k = item.route + "__" + (item.dir || "") + "__" + (item.dest_tc || "");
+        if (!map[k]) {
+          map[k] = { route: item.route, dest: item.dest_tc || "目的地", rmk: item.rmk_tc || "", mins: [] };
+        }
+        map[k].mins.push(diff);
+      }
+      var list = [];
+      for (var keyName in map) {
+        var g = map[keyName];
+        g.mins.sort(function (a, b) { return a - b; });
+        var isPin = PINNED.indexOf(g.route) !== -1;
+        list.push({ route: g.route, dest: g.dest, rmk: g.rmk, primary: g.mins[0], extra: g.mins.slice(1, 3), pinned: isPin });
+      }
+      list.sort(function (a, b) {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return a.primary - b.primary;
+      });
+      countEl.textContent = list.length + " 條";
+      if (!list.length) {
+        rowsEl.innerHTML = '<div class="empty">暫時未有實時到站資料</div>';
+        return;
+      }
+      var html = "";
+      for (var j = 0; j < list.length; j++) {
+        var r = list[j];
+        var cls = r.primary < walkMin - 1 ? "missed" : (r.primary <= walkMin + 2 ? "go-now" : "");
+        var chips = "";
+        for (var c = 0; c < r.extra.length; c++) {
+          chips += '<span class="chip">' + (r.extra[c] <= 0 ? "到站" : r.extra[c] + "分") + "</span>";
+        }
+        html += '<div class="row ' + (r.pinned ? "pinned" : "") + '">' +
+          '<div class="route-pill">' + r.route + "</div>" +
+          '<div><div class="dest">' + r.dest + '</div><div class="sub">' + (r.rmk || "") + "</div></div>" +
+          '<div class="eta-col">' + chips + '<div class="eta-primary ' + cls + '">' +
+          (r.primary <= 0 ? "到站" : r.primary + "分") + "</div></div></div>";
+      }
+      rowsEl.innerHTML = html;
+    }
 
-    footer {
-      display: flex; justify-content: space-between; align-items: center; gap
+    function refreshBus() {
+      var st = document.getElementById("statusText");
+      getStops().then(function (stops) {
+        return Promise.all([
+          Promise.all(stops.mayfair.map(fetchStopEta)),
+          Promise.all(stops.chingwai.map(fetchStopEta))
+        ]);
+      }).then(function (res) {
+        var m = [].concat.apply([], res[0]);
+        var c = [].concat.apply([], res[1]);
+        renderStation("mayfair", 3, m);
+        renderStation("chingwai", 6, c);
+        var now = new Date();
+        st.textContent = "已更新 · " + pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
+      }).catch(function (err) {
+        st.textContent = "巴士讀取失敗：" + err.message;
+      });
+    }
+
+    function refreshWeather() {
+      fetch("https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc")
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var arr = (d.temperature && d.temperature.data) ? d.temperature.data : [];
+          var pick = arr[0];
+          for (var i = 0; i < arr.length; i++) {
+            if (arr[i].place.indexOf("青衣") !== -1 || arr[i].place.indexOf("荃灣") !== -1) { pick = arr[i]; break; }
+          }
+          if (pick) {
+            document.getElementById("weatherTemp").textContent = pick.value + "°";
+            document.getElementById("weatherPlace").textContent = "天文台 · " + pick.place;
+          }
+          if (d.humidity && d.humidity.data && d.humidity.data[0]) {
+            document.getElementById("weatherDesc").textContent = "濕度 " + d.humidity.data[0].value + "%";
+          }
+        }).catch(function () {});
+    }
+
+    function refreshMufc() {
+      fetch("./mufc.json?t=" + Date.now())
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (m) {
+          if (!m) return;
+          document.getElementById("mufcLast").textContent = m.lastResult || "--";
+          document.getElementById("mufcRank").textContent = m.rank || "--";
+          document.getElementById("mufcNext").textContent = m.nextMatch || "TBA";
+        }).catch(function () {});
+    }
+
+    updateClock();
+    refreshBus();
+    refreshWeather();
+    refreshMufc();
+    setInterval(updateClock, 1000);
+    setInterval(refreshBus, 30000);
+    setInterval(refreshWeather, 300000);
+    setInterval(refreshMufc, 900000);
+  </script>
+</body>
+</html>
