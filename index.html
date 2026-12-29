@@ -369,16 +369,18 @@
     const STATIONS = {
       mayfair: {
         label: "美景花園",
+        keyword: "美景花園",
         walkText: "步行約 3 至 5 分鐘",
         walkMin: 3,
-        stops: [{ stopId: "TY184-S-1000-0", name: "美景花園", routes: ["243M", "241X", "249X"] }],
+        routes: ["243M", "241X", "249X"],
         pinned: ["243M"]
       },
       chingwai: {
         label: "長青邨青槐樓",
+        keyword: "青槐樓",
         walkText: "步行約 6 至 8 分鐘",
         walkMin: 6,
-        stops: [{ stopId: "TY182-S-1000-0", name: "長青邨青槐樓", routes: ["243M", "241X", "249X"] }],
+        routes: ["243M", "241X", "249X"],
         pinned: ["243M"]
       }
     };
@@ -412,6 +414,7 @@
     ];
 
     let elapsedSec = 0;
+    let resolvedStops = { mayfair: null, chingwai: null };
     const pad2 = n => String(n).padStart(2, "0");
 
     function formatChineseLunar(now) {
@@ -489,6 +492,16 @@
       return `<svg class="face-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.5 16.5c1-1.5 2.2-2.2 3.5-2.2s2.5.7 3.5 2.2" stroke-linecap="round"/></svg>`;
     }
 
+    async function resolveStopIds() {
+      const res = await fetch("https://data.etabus.gov.hk/v1/transport/kmb/stop", { cache: "no-store" });
+      if (!res.ok) throw new Error(`KMB stop list HTTP ${res.status}`);
+      const list = (await res.json()).data || [];
+      const findStopsByName = (keyword) =>
+        list.filter(s => (s.name_tc || "").includes(keyword)).map(s => s.stop);
+      resolvedStops.mayfair = findStopsByName(STATIONS.mayfair.keyword);
+      resolvedStops.chingwai = findStopsByName(STATIONS.chingwai.keyword);
+    }
+
     async function fetchKmbStopEtas(stopId) {
       const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${encodeURIComponent(stopId)}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`KMB HTTP ${res.status}`);
@@ -502,7 +515,7 @@
       for (const item of allEtas) {
         if (!item.eta) continue;
         const route = item.route;
-        if (!cfg.stops.some(s => s.routes.includes(route))) continue;
+        if (!cfg.routes.includes(route)) continue;
         const etaMs = new Date(item.eta).getTime();
         const diffMin = Math.round((etaMs - now) / 60000);
         if (diffMin < -2) continue;
@@ -544,10 +557,15 @@
     async function refreshBus() {
       const statusEl = document.getElementById("statusText");
       try {
-        const [mData, cData] = await Promise.all([
-          fetchKmbStopEtas(STATIONS.mayfair.stops[0].stopId),
-          fetchKmbStopEtas(STATIONS.chingwai.stops[0].stopId)
+        if (!resolvedStops.mayfair || !resolvedStops.chingwai) {
+          await resolveStopIds();
+        }
+        const [mArrays, cArrays] = await Promise.all([
+          Promise.all((resolvedStops.mayfair || []).map(id => fetchKmbStopEtas(id).catch(() => []))),
+          Promise.all((resolvedStops.chingwai || []).map(id => fetchKmbStopEtas(id).catch(() => [])))
         ]);
+        const mData = mArrays.flat();
+        const cData = cArrays.flat();
         renderStation("mayfair", buildRowsForStation("mayfair", mData));
         renderStation("chingwai", buildRowsForStation("chingwai", cData));
         const now = new Date();
