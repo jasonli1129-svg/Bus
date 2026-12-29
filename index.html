@@ -58,7 +58,7 @@
     .cal-month { background: #ff5c6c; color: #fff; font-size: 0.7rem; font-weight: 800; padding: 2px 0; }
     .cal-day { font-size: 1.6rem; font-weight: 900; line-height: 1.1; }
     .cal-week { font-size: 0.68rem; color: #8b9bb4; padding-bottom: 3px; }
-    .clock-txt { font-size: 1.7rem; font-weight: 800; line-height: 1; }
+    .clock-txt { font-size: 1.7rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
     .lunar-txt { font-size: 0.82rem; color: #e2e8f0; margin-top: 3px; font-weight: 700; }
     .weather-temp { font-size: 2rem; font-weight: 800; color: #38bdf8; }
     .weather-meta { font-size: 0.82rem; color: #cbd5e1; }
@@ -132,7 +132,7 @@
     }
     .row {
       display: grid;
-      grid-template-columns: 74px 1fr auto;
+      grid-template-columns: 74px minmax(0, 1fr) auto;
       align-items: center;
       gap: 10px;
       padding: 6px 10px;
@@ -152,11 +152,35 @@
       align-items: center;
       justify-content: center;
     }
+    .dest-wrap { min-width: 0; }
     .dest { font-size: 1.02rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sub { font-size: 0.72rem; color: #8b9bb4; }
+    .sub { font-size: 0.72rem; color: #8b9bb4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .eta-col { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-    .chip { font-size: 0.72rem; color: #cbd5e1; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; }
-    .eta-primary { font-size: 1.35rem; font-weight: 800; color: #34d399; min-width: 56px; text-align: right; }
+    .chip {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      background: rgba(255,255,255,0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .eta-clock {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .eta-primary {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #34d399;
+      min-width: 62px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
     .eta-primary.go-now { color: #ffb020; }
     .eta-primary.missed { color: #94a3b8; }
     .empty { color: #8b9bb4; text-align: center; padding: 28px 10px; font-size: 1rem; }
@@ -240,11 +264,18 @@
     };
 
     var PINNED = ["243M"];
+    var STOP_CACHE_KEY = "kmb_stops_cache_v2";
     var LUNAR_MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "臘"];
     var LUNAR_DAYS = ["", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
     var cachedStops = null;
 
     function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+    function formatEtaClock(etaMs) {
+      var d = new Date(etaMs);
+      if (isNaN(d.getTime())) return "--:--";
+      return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    }
 
     function updateClock() {
       var now = new Date();
@@ -270,8 +301,25 @@
       } catch (e) {}
     }
 
+    function readCachedStops() {
+      try {
+        var raw = localStorage.getItem(STOP_CACHE_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.mayfair && parsed.chingwai && parsed.mayfair.length && parsed.chingwai.length) {
+          return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
     function getStops() {
       if (cachedStops) return Promise.resolve(cachedStops);
+      var local = readCachedStops();
+      if (local) {
+        cachedStops = local;
+        return Promise.resolve(cachedStops);
+      }
       return fetch("https://data.etabus.gov.hk/v1/transport/kmb/stop")
         .then(function (r) {
           if (!r.ok) throw new Error("KMB 站表 HTTP " + r.status);
@@ -286,6 +334,11 @@
             if (name.indexOf("青槐樓") !== -1) chingwai.push(list[i].stop);
           }
           cachedStops = { mayfair: mayfair, chingwai: chingwai };
+          try {
+            if (mayfair.length && chingwai.length) {
+              localStorage.setItem(STOP_CACHE_KEY, JSON.stringify(cachedStops));
+            }
+          } catch (e) {}
           return cachedStops;
         });
     }
@@ -305,17 +358,123 @@
       for (var i = 0; i < allEtas.length; i++) {
         var item = allEtas[i];
         if (!item.eta) continue;
-        var diff = Math.round((new Date(item.eta).getTime() - now) / 60000);
+        var etaMs = new Date(item.eta).getTime();
+        if (isNaN(etaMs)) continue;
+        var diff = Math.round((etaMs - now) / 60000);
         if (diff < -2) continue;
         var k = item.route + "__" + (item.dir || "") + "__" + (item.dest_tc || "");
         if (!map[k]) {
-          map[k] = { route: item.route, dest: item.dest_tc || "目的地", rmk: item.rmk_tc || "", mins: [] };
+          map[k] = { route: item.route, dest: item.dest_tc || "目的地", rmk: item.rmk_tc || "", etas: [] };
         }
-        map[k].mins.push(diff);
+        map[k].etas.push({ diff: diff, etaMs: etaMs });
       }
       var list = [];
       for (var keyName in map) {
         var g = map[keyName];
-        g.mins.sort(function (a, b) { return a - b; });
+        g.etas.sort(function (a, b) { return a.etaMs - b.etaMs; });
         var isPin = PINNED.indexOf(g.route) !== -1;
-        list.push({ route: g.route, dest: g.dest, rmk: g.rmk, primary: g.mins[0], extra
+        var first = g.etas[0];
+        list.push({
+          route: g.route,
+          dest: g.dest,
+          rmk: g.rmk,
+          primary: first.diff,
+          primaryClock: formatEtaClock(first.etaMs),
+          extra: g.etas.slice(1, 3),
+          pinned: isPin
+        });
+      }
+      list.sort(function (a, b) {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return a.primary - b.primary;
+      });
+      countEl.textContent = list.length + " 條";
+      if (!list.length) {
+        rowsEl.innerHTML = '<div class="empty">暫時未有實時到站資料</div>';
+        return;
+      }
+      var html = "";
+      for (var j = 0; j < list.length; j++) {
+        var r = list[j];
+        var cls = r.primary < walkMin - 1 ? "missed" : (r.primary <= walkMin + 2 ? "go-now" : "");
+        var chips = "";
+        for (var c = 0; c < r.extra.length; c++) {
+          var ex = r.extra[c];
+          var exTxt = (ex.diff <= 0 ? "到站" : ex.diff + "分") + " " + formatEtaClock(ex.etaMs);
+          chips += '<span class="chip">' + exTxt + "</span>";
+        }
+        html += '<div class="row ' + (r.pinned ? "pinned" : "") + '">' +
+          '<div class="route-pill">' + r.route + "</div>" +
+          '<div class="dest-wrap"><div class="dest">' + r.dest + '</div><div class="sub">' + (r.rmk || "") + "</div></div>" +
+          '<div class="eta-col">' +
+          chips +
+          '<span class="eta-clock">' + r.primaryClock + "</span>" +
+          '<div class="eta-primary ' + cls + '">' + (r.primary <= 0 ? "到站" : r.primary + "分") + "</div>" +
+          "</div></div>";
+      }
+      rowsEl.innerHTML = html;
+    }
+
+    function refreshBus() {
+      var st = document.getElementById("statusText");
+      getStops().then(function (stops) {
+        var mIds = (stops && stops.mayfair) ? stops.mayfair : [];
+        var cIds = (stops && stops.chingwai) ? stops.chingwai : [];
+        return Promise.all([
+          Promise.all(mIds.map(fetchStopEta)),
+          Promise.all(cIds.map(fetchStopEta))
+        ]);
+      }).then(function (res) {
+        var m = [].concat.apply([], res[0]);
+        var c = [].concat.apply([], res[1]);
+        renderStation("mayfair", 3, m);
+        renderStation("chingwai", 6, c);
+        var now = new Date();
+        st.textContent = "已更新 · " + pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
+      }).catch(function (err) {
+        cachedStops = null;
+        st.textContent = "巴士讀取失敗：" + err.message;
+      });
+    }
+
+    function refreshWeather() {
+      fetch("https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc")
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var arr = (d.temperature && d.temperature.data) ? d.temperature.data : [];
+          var pick = arr[0];
+          for (var i = 0; i < arr.length; i++) {
+            if (arr[i].place.indexOf("青衣") !== -1 || arr[i].place.indexOf("荃灣") !== -1) { pick = arr[i]; break; }
+          }
+          if (pick) {
+            document.getElementById("weatherTemp").textContent = pick.value + "°";
+            document.getElementById("weatherPlace").textContent = "天文台 · " + pick.place;
+          }
+          if (d.humidity && d.humidity.data && d.humidity.data[0]) {
+            document.getElementById("weatherDesc").textContent = "濕度 " + d.humidity.data[0].value + "%";
+          }
+        }).catch(function () {});
+    }
+
+    function refreshMufc() {
+      fetch("./mufc.json?t=" + Date.now())
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (m) {
+          if (!m) return;
+          document.getElementById("mufcLast").textContent = m.lastResult || "--";
+          document.getElementById("mufcRank").textContent = m.rank || "--";
+          document.getElementById("mufcNext").textContent = m.nextMatch || "TBA";
+        }).catch(function () {});
+    }
+
+    updateClock();
+    refreshBus();
+    refreshWeather();
+    refreshMufc();
+    setInterval(updateClock, 1000);
+    setInterval(refreshBus, 30000);
+    setInterval(refreshWeather, 300000);
+    setInterval(refreshMufc, 900000);
+  </script>
+</body>
+</html>
